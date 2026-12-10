@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>UPI Redirect</title>
+  <style>
+    body {
+      margin: 0;
+      padding: 1.5rem;
+      color: #222;
+      font: 1rem/1.5 system-ui, sans-serif;
+    }
+  </style>
+</head>
+<body>
+  <p id="error" role="alert"></p>
+  <script>
+    const upiURI = new URLSearchParams(window.location.search).get("upi");
+    let isValidUPI = false;
+
+    if (upiURI && upiURI.startsWith("upi://pay?")) {
+      try {
+        const parsedURI = new URL(upiURI);
+        isValidUPI = parsedURI.protocol === "upi:"
+          && parsedURI.hostname === "pay"
+          && Boolean(parsedURI.searchParams.get("pa"));
+      } catch {
+        isValidUPI = false;
+      }
+    }
+
+    if (isValidUPI) {
+      window.location.replace(upiURI);
+    } else {
+      document.getElementById("error").textContent = "Invalid UPI payment link.";
+    }
+  </script>
+</body>
+</html>
